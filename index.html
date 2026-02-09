@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Brain — Ad-Free Classic Number Puzzle</title>
+    <meta name="description" content="Clean, elegant Sudoku app with zero ads. Smart hints, unlimited puzzles, and a beautiful minimalist design. Free to play on iPhone and iPad.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --border: #1e1e2a;
+            --text: #e8e8ed;
+            --text-muted: #8888a0;
+            --accent: #f0c040;
+            --accent-glow: rgba(240, 192, 64, 0.15);
+            --gradient-start: #f0c040;
+            --gradient-end: #e07ce0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Grain overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 100px 0 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .crown {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(36px, 6vw, 52px);
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 440px;
+            margin: 0 auto 40px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+
+        .badge {
+            padding: 6px 16px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .badge.highlight {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        /* Features */
+        .features {
+            padding: 40px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 540px) {
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        .feature-card {
+            padding: 28px 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: #2a2a3a;
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 48px 0;
+        }
+
+        /* Support Section */
+        .support {
+            padding: 40px 0 80px;
+        }
+
+        .support h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .support-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        .support-content p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .support-content a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .support-content a:hover {
+            border-bottom-color: var(--accent);
+        }
+
+        .email-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 100px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #0a0a0f;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .email-link:hover {
+            opacity: 0.9;
+            border-bottom-color: transparent;
+        }
+
+        /* Privacy */
+        .privacy {
+            padding: 0 0 80px;
+        }
+
+        .privacy h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .privacy-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        .privacy-content h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 20px 0 8px;
+        }
+
+        .privacy-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .privacy-content p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--text);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Hero -->
+        <section class="hero">
+            <span class="crown">👑</span>
+            <h1>Sudoku <span>Brain</span></h1>
+            <p class="tagline">Clean, elegant Sudoku with zero ads. Smart hints, unlimited puzzles, and a beautiful design. Free on iPhone & iPad.</p>
+            <div class="badge-row">
+                <span class="badge highlight">Zero Ads</span>
+                <span class="badge">Free to Play</span>
+                <span class="badge">Offline</span>
+                <span class="badge">6 Languages</span>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features">
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">♾️</span>
+                    <h3>Unlimited Puzzles</h3>
+                    <p>Algorithmically generated puzzles — every game is unique. Three difficulty levels to match your mood.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">💡</span>
+                    <h3>Smart Hints</h3>
+                    <p>Intelligent hint system: first shows notes, then reveals the answer. Learn as you play.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">✏️</span>
+                    <h3>Pencil Marks</h3>
+                    <p>Auto-updating notes that clear themselves when you place a digit. Like paper, but smarter.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🎯</span>
+                    <h3>Conflict Highlights</h3>
+                    <p>See mistakes instantly. Row, column, and block highlighting keeps you on track.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🌙</span>
+                    <h3>Dark & Light Themes</h3>
+                    <p>Beautiful minimalist design in both modes. Easy on the eyes, day or night.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🌍</span>
+                    <h3>6 Languages</h3>
+                    <p>English, Русский, Deutsch, Español, Українська, and Português. Switch anytime, no restart.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Support -->
+        <section class="support" id="support">
+            <h2>Support</h2>
+            <div class="support-content">
+                <p>Having trouble or have a question? We're here to help. Reach out and we'll get back to you as soon as possible.</p>
+                <p>Before contacting support, try restarting the app or updating to the latest version from the App Store.</p>
+                <a href="mailto:y@bookoff.me" class="email-link">✉️ y@bookoff.me</a>
+            </div>
+        </section>
+
+        <!-- Privacy Policy -->
+        <section class="privacy" id="privacy">
+            <h2>Privacy Policy</h2>
+            <div class="privacy-content">
+                <p><strong>Last updated: February 9, 2026</strong></p>
+
+                <h3>Overview</h3>
+                <p>Sudoku Brain ("the App") is developed by Bookoff. Your privacy is important to us. This policy explains what data we collect and how we use it.</p>
+
+                <h3>Data Collection</h3>
+                <p>Sudoku Brain does not collect, store, or transmit any personal data. All game data, progress, and settings are stored locally on your device and are never sent to any server.</p>
+
+                <h3>Analytics & Tracking</h3>
+                <p>We do not use any third-party analytics, tracking, or advertising frameworks. There are no ads in the app.</p>
+
+                <h3>In-App Purchases</h3>
+                <p>Subscriptions and purchases are processed entirely by Apple through the App Store. We do not have access to your payment information.</p>
+
+                <h3>Notifications</h3>
+                <p>The app may request permission to send local notifications (e.g., when your next puzzle is ready). These notifications are generated locally on your device and are not sent from any server. You can disable them at any time in your device settings.</p>
+
+                <h3>Children's Privacy</h3>
+                <p>The app does not knowingly collect information from children. It is rated 4+ and contains no objectionable content.</p>
+
+                <h3>Changes to This Policy</h3>
+                <p>We may update this policy from time to time. Any changes will be posted on this page with an updated date.</p>
+
+                <h3>Contact</h3>
+                <p>If you have any questions about this Privacy Policy, contact us at <a href="mailto:sudoku@bookoff.me">sudoku@bookoff.me</a>.</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-links">
+                <a href="#support">Support</a>
+                <a href="#privacy">Privacy Policy</a>
+            </div>
+            <p>© 2026 Mobula Games. All rights reserved.</p>
+        </footer>
+
+    </div>
+</body>
+</html>
